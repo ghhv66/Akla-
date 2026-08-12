@@ -1,20 +1,21 @@
-import os
 import base64
-import random
-import json
-import yaml
-import sys
-import requests
 import datetime
+import json
 import logging
+import os
+import random
+import sys
 import time
+
+import requests
+import yaml
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from tenacity import (
     retry,
+    retry_if_exception,
     stop_after_attempt,
     wait_exponential,
-    retry_if_exception,
 )
 
 # --- Configuration ---
@@ -107,7 +108,7 @@ def load_cached_keys():
                 f"Cache file {CACHE_FILE_PATH} is corrupted. Starting fresh."
             )
             return []
-        except IOError as e:
+        except OSError as e:
             logger.error(f"Error reading cache file {CACHE_FILE_PATH}: {e}")
             return []
     return []
@@ -120,7 +121,7 @@ def save_cached_keys(keys):
         with open(CACHE_FILE_PATH, "w", encoding="utf-8") as f:
             json.dump(keys, f, indent=2)
         logger.info(f"Saved keys to cache file: {CACHE_FILE_PATH}")
-    except IOError as e:
+    except OSError as e:
         logger.error(f"Error writing cache file {CACHE_FILE_PATH}: {e}")
 
 
@@ -391,7 +392,7 @@ def main():
             with open(CONFIG_TEMPLATE_PATH, "r", encoding="utf-8") as f:
                 config_template_dict = yaml.safe_load(f)
             logger.info("Config template loaded successfully")
-        except IOError as e:
+        except OSError as e:
             logger.error(
                 f"Error reading config template file '{CONFIG_TEMPLATE_PATH}': {e}"
             )
@@ -404,12 +405,12 @@ def main():
 
         # Generate/retrieve keys for dialer and entry proxies
         logger.info("Binding keys for Dialer proxies...")
-        priv_key_dialer, reserved_dialer, ip_v4_dialer, ip_v6_dialer = bind_keys(
+        priv_key_dialer, reserved_dialer, _ip_v4_dialer, ip_v6_dialer = bind_keys(
             "dialer"
         )
 
         logger.info("Binding keys for Entry proxies...")
-        priv_key_entry, reserved_entry, ip_v4_entry, ip_v6_entry = bind_keys("entry")
+        priv_key_entry, reserved_entry, _ip_v4_entry, ip_v6_entry = bind_keys("entry")
 
         # Prepare unique interface IPs, adding CIDR notation
         ip_dialer = "172.16.0.3/32"
@@ -606,7 +607,7 @@ def main():
                     indent=2,
                 )
             logger.info(f"Successfully generated '{OUTPUT_YAML_FILENAME}'")
-        except IOError as e:
+        except OSError as e:
             logger.error(f"Error writing to file '{OUTPUT_YAML_FILENAME}': {e}")
             sys.exit(1)
         except Exception as e:

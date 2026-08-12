@@ -1,13 +1,14 @@
-import re
-import os
 import base64
 import json
 import logging
-import requests
+import os
+import re
 import urllib.parse
 import zlib
-from bs4 import BeautifulSoup
 from datetime import datetime
+
+import requests
+from bs4 import BeautifulSoup
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -68,7 +69,7 @@ def wireguard_to_neko(wg_url):
 
         return f"sn://wg?{encoded}"
     except Exception as e:
-        logger.error(f"Error converting to nekobox format: {str(e)}")
+        logger.error(f"Error converting to nekobox format: {e!s}")
         return None
 
 
@@ -132,7 +133,7 @@ def fetch_wireguard_configs():
         logger.info(f"Successfully SYNCED AT: {datetime.now()}")
 
     except Exception as e:
-        logger.error(f"Error occurred: {str(e)}")
+        logger.error(f"Error occurred: {e!s}")
 
 
 if __name__ == "__main__":
